@@ -1,0 +1,23 @@
+import type { Session } from 'electron';
+export declare const EXIT_REASONS: readonly ["clean-exit", "abnormal-exit", "killed", "crashed", "oom", "launch-failed", "integrity-failure"];
+export type ExitReason = (typeof EXIT_REASONS)[number];
+export declare const CRASH_REASONS: Readonly<ExitReason[]>;
+/** Gets the Sentry Cache path */
+export declare function getSentryCachePath(): string;
+interface InternalRequest {
+    windowId?: string;
+    url: string;
+    body?: Buffer;
+}
+/**
+ * Registers a custom protocol to receive events from the renderer
+ *
+ * The response body is whatever the callback resolves with, or empty
+ */
+export declare function registerProtocol(protocol: Electron.Protocol, scheme: string, callback: (request: InternalRequest) => Promise<string | void>): void;
+/**
+ * Adds a preload script to the session.
+ */
+export declare function setPreload(sesh: Session, path: string): void;
+export {};
+//# sourceMappingURL=electron-normalize.d.ts.map

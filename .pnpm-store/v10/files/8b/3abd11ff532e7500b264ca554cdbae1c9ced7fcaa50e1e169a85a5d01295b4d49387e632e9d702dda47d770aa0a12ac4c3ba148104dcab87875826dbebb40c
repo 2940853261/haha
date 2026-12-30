@@ -1,0 +1,1 @@
+{"version":3,"file":"esbuild.js","names":["sentryEsbuildBundlerPlugin"],"sources":["../../../src/bundler-plugin/esbuild.ts"],"mappings":";;;;;;;;;;;;;;;;;AAoCA,SAAgB,oBAAoB,SAAqD;CACvF,MAAM,gBAAgBA,sBAA2B,OAAO;CACxD,MAAM,oBAAoB,wBAAwB,OAAO;CAEzD,OAAO;EACL,MAAM;EACN,MAAM,MAAM,OAAsB;GAChC,MAAM,cAAc,MAAM,KAAK;GAC/B,MAAM,kBAAkB,MAAM,KAAK;EACrC;CACF;AACF"}

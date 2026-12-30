@@ -1,0 +1,72 @@
+import { posix } from "node:path";
+import { isCallToMethod, walk } from "../rewriter/ast.js";
+// src/core/void-middleware.ts
+const MARK_FUNCTION = "__sentryMiddlewareSpan";
+const MARK_FUNCTION_CODE = `
+function ${MARK_FUNCTION}(handler, span) {
+  try {
+    Object.defineProperty(handler, "__SENTRY_MIDDLEWARE_SPAN__", { value: span });
+  } catch {}
+  return handler;
+}
+`;
+const MIDDLEWARE_DIR = "/middleware/";
+const AUTH_MIDDLEWARE_FUNCTION = "runVoidAuthMiddleware";
+const AUTH_SPAN_NAME = "void.auth";
+/**
+* The path of a middleware file in `middleware/`, without the extension. Void also reads the directories
+* in `middleware/`, so the directory is necessary to tell `admin/index.ts` and `api/index.ts` apart.
+*/
+function getFileName(source) {
+	const path = source.replace(/\\/g, "/");
+	const start = path.lastIndexOf(MIDDLEWARE_DIR);
+	const { dir, name } = posix.parse(start === -1 ? posix.basename(path) : path.slice(start + 12));
+	return dir ? `${dir}/${name}` : name;
+}
+function isAppUse(node) {
+	if (node.type !== "CallExpression") return false;
+	const callee = node.callee;
+	return callee?.type === "MemberExpression" && callee.object?.name === "app" && callee.property?.name === "use";
+}
+function getSpanName(arg, fileNames) {
+	if (arg.type === "Identifier") return fileNames.get(arg.name);
+	let isAuthMiddleware = false;
+	walk(arg, (node) => {
+		isAuthMiddleware || (isAuthMiddleware = isCallToMethod(node, AUTH_MIDDLEWARE_FUNCTION));
+	});
+	return isAuthMiddleware ? AUTH_SPAN_NAME : void 0;
+}
+/**
+* Void registers the middleware of an app in the modules that it generates: its own middleware, and the default
+* export of each file in `middleware/`. The rule turns off the spans of Void's own middleware. The auth middleware
+* keeps a span, because it reads the session on each request. The rule names the span of a middleware file after
+* the file, because the default export of such a file has no name.
+*/
+const voidMiddlewareRule = {
+	name: "void-middleware",
+	include: { id: /^virtual:void-routes$|[\\/]\.void[\\/]app\.ts$/ },
+	apply({ ast, state }) {
+		const fileNames = /* @__PURE__ */ new Map();
+		for (const node of ast.body) {
+			if (node.type !== "ImportDeclaration") continue;
+			const { source, specifiers = [] } = node;
+			const local = specifiers.find((specifier) => specifier.type === "ImportDefaultSpecifier")?.local?.name;
+			if (local && typeof source?.value === "string") fileNames.set(local, getFileName(source.value));
+		}
+		let marked = false;
+		walk(ast.body, (node) => {
+			if (!isAppUse(node)) return;
+			for (const arg of node.arguments ?? []) {
+				if (arg.type === "Literal" || arg.type === "SpreadElement") continue;
+				const spanName = getSpanName(arg, fileNames);
+				state.insert(arg.start, `${MARK_FUNCTION}(`);
+				state.insert(arg.end, `, ${spanName === void 0 ? "false" : JSON.stringify(spanName)})`);
+				marked = true;
+			}
+		});
+		if (marked) state.append(MARK_FUNCTION_CODE);
+	}
+};
+export { voidMiddlewareRule };
+
+//# sourceMappingURL=void-middleware.js.map

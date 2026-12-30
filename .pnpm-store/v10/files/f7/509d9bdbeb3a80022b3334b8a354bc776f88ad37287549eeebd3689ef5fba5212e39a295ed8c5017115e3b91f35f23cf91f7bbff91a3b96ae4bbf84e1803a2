@@ -1,0 +1,41 @@
+import type { RewriteRule } from '../rewriter';
+type FlagValues = Record<string, boolean | undefined>;
+export type RuntimeFlagValues = {
+    client: FlagValues;
+    server: FlagValues;
+};
+type ViteConfigEnv = {
+    command?: string;
+    isSsrBuild?: boolean;
+    ssrBuild?: boolean;
+};
+type FlagReplacementHooks = {
+    config?: {
+        order: 'post';
+        handler: (userConfig?: {
+            build?: {
+                ssr?: unknown;
+            };
+        }, env?: ViteConfigEnv) => {
+            define: FlagValues;
+        } | undefined;
+    };
+    configEnvironment?: (name: string, config: {
+        consumer?: string;
+    }) => {
+        define: FlagValues;
+    } | undefined;
+};
+/**
+ * Vite replaces the flags itself, through `define`. Rollup has no
+ * `define`, so a rule replaces them.
+ *
+ * The flags in `runtimeReplacementValues` only apply to the client or only to the server builds. Vite 4 and 5 build
+ * the client and the server with their own config, Vite 6+ can build both from one config, as environments.
+ */
+export declare function createFlagReplacement(buildTool: 'rollup' | 'vite', replacementValues: FlagValues, runtimeReplacementValues?: RuntimeFlagValues): {
+    hooks: FlagReplacementHooks;
+    rules: RewriteRule[];
+};
+export {};
+//# sourceMappingURL=flag-replacement.d.ts.map

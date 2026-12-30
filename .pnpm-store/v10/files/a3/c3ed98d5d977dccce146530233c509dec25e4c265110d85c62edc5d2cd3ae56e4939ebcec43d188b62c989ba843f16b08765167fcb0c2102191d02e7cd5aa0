@@ -1,0 +1,5 @@
+/** Capture unhandled errors. */
+export declare const onUncaughtExceptionIntegration: () => import("@sentry/core").Integration & {
+    name: string;
+};
+//# sourceMappingURL=onuncaughtexception.d.ts.map

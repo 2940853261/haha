@@ -1,0 +1,9 @@
+import type { RewriteRule } from '../rewriter/rewriter';
+/**
+ * Void registers the middleware of an app in the modules that it generates: its own middleware, and the default
+ * export of each file in `middleware/`. The rule turns off the spans of Void's own middleware. The auth middleware
+ * keeps a span, because it reads the session on each request. The rule names the span of a middleware file after
+ * the file, because the default export of such a file has no name.
+ */
+export declare const voidMiddlewareRule: RewriteRule;
+//# sourceMappingURL=void-middleware.d.ts.map

@@ -1,0 +1,8 @@
+/**
+ * Adds tracing for operations run with the `mongodb` driver (>=3.3.0 <8). Query values are scrubbed. Requires the
+ * Sentry runtime hook (`--import`) or a Sentry bundler plugin.
+ */
+export declare const mongoIntegration: () => import("@sentry/core").Integration & {
+    name: "Mongo";
+};
+//# sourceMappingURL=index.d.ts.map

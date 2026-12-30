@@ -1,0 +1,1 @@
+{"version":3,"file":"vite.js","names":["sentryViteBundlerPlugin","sentryOrchestrionPlugin","sentryNitroVitePlugins"],"sources":["../../../src/bundler-plugin/vite.ts"],"mappings":";;;;;;;;;;;;;;;;;;;;;;;;AAgDA,SAAgB,iBAAiB,SAAiD;CAEhF,OAAO;EAAC,IAAG,GADYA,6BAAAA,iBAAAA,CAAwB,OACvB;GAAGC,GAAAA,sCAAAA,wBAAAA,CAAwB,OAAO;EAAG,IAAGC,GAAAA,gCAAAA,uBAAAA,CAAuB,SAAS,KAAK;CAAC;AACxG"}

@@ -1,0 +1,8 @@
+/**
+ * Adds tracing for acquiring resources from a `generic-pool` pool (>=2.4.0 <4). Requires the Sentry runtime hook
+ * (`--import`) or a Sentry bundler plugin.
+ */
+export declare const genericPoolIntegration: () => import("@sentry/core").Integration & {
+    name: "GenericPool";
+};
+//# sourceMappingURL=generic-pool.d.ts.map

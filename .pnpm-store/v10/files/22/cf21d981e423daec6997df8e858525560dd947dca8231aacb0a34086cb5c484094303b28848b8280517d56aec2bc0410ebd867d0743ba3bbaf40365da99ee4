@@ -1,0 +1,10 @@
+import type { BaseTransportOptions, Transport } from '@sentry/core';
+/**
+ * Creates a Transport that passes envelopes to the Electron main process.
+ *
+ * Feedback envelopes wait for the main process to send them and return the
+ * real result so that `sendFeedback` resolves or rejects correctly. All other
+ * envelopes are handed to the main process and return 200 immediately.
+ */
+export declare function makeRendererTransport(options: BaseTransportOptions): Transport;
+//# sourceMappingURL=transport.d.ts.map

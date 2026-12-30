@@ -1,0 +1,8 @@
+/**
+ * Adds tracing for Mongoose (>=5.9.7) model and query operations. Versions before 9.7 require the Sentry runtime
+ * hook (`--import`) or a Sentry bundler plugin.
+ */
+export declare const mongooseIntegration: () => import("@sentry/core").Integration & {
+    name: "Mongoose";
+};
+//# sourceMappingURL=index.d.ts.map

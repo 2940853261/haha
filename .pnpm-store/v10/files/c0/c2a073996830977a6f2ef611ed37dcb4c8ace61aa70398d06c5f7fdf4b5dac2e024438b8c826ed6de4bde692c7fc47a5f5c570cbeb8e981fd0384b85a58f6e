@@ -1,0 +1,124 @@
+import { a as removeAINodes, c as AI_PREVIEW_KEY, d as cancelAIPreview, f as discardAIPreview, i as undoAI, l as acceptAIPreview, n as BaseAIPlugin, o as removeAIMarks, p as hasAIPreview, r as withAIBatch, s as insertAINodes, t as getEditorPrompt, u as beginAIPreview } from "./getEditorPrompt-axDm9Fg4.js";
+import { KEYS } from "platejs";
+import { serializeMd } from "@platejs/markdown";
+import { getTableGridAbove } from "@platejs/table";
+
+//#region src/lib/utils/getMarkdown.ts
+/**
+* Serialize table cell content to markdown string. Multiple paragraphs are
+* joined with <br/>.
+*/
+const serializeCellContent = (editor, cell) => {
+	const parts = [];
+	for (const child of cell.children) {
+		const md = serializeMd(editor, { value: [child] }).trim();
+		if (md) parts.push(md);
+	}
+	return parts.join("<br/>");
+};
+/**
+* Serialize a table with selected cells replaced by <CellRef /> placeholders.
+* Returns the table markdown and a map of cell IDs to their cells.
+*/
+const serializeTableWithCellRefs = (editor, table, selectedCellIds) => {
+	const rows = [];
+	const selectedCells = [];
+	let headerSeparator = "";
+	for (let rowIdx = 0; rowIdx < table.children.length; rowIdx++) {
+		const row = table.children[rowIdx];
+		const cellTexts = [];
+		for (const cell of row.children) {
+			const cellId = cell.id;
+			if (cellId && selectedCellIds.has(cellId)) {
+				cellTexts.push(`<CellRef id="${cellId}" />`);
+				selectedCells.push({
+					cell,
+					id: cellId
+				});
+			} else {
+				const content = serializeCellContent(editor, cell);
+				cellTexts.push(content);
+			}
+		}
+		rows.push(`| ${cellTexts.join(" | ")} |`);
+		if (rowIdx === 0) headerSeparator = `| ${cellTexts.map(() => "---").join(" | ")} |`;
+	}
+	if (rows.length > 0 && headerSeparator) rows.splice(1, 0, headerSeparator);
+	return {
+		selectedCells,
+		tableMarkdown: `${rows.join("\n")}\n`
+	};
+};
+/**
+* Serialize cell contents as separate Cell blocks. Each cell's content can
+* contain multiple blocks (paragraphs, lists, etc.) since it's outside the
+* table markdown structure.
+*/
+const serializeCellBlocks = (editor, cells) => {
+	const blocks = [];
+	for (const { cell, id } of cells) {
+		const content = serializeMd(editor, { value: cell.children }).trim();
+		blocks.push(`<Cell id="${id}">\n${content}\n</Cell>`);
+	}
+	return blocks.join("\n\n");
+};
+const getMarkdown = (editor, { type }) => {
+	if (type === "editor" || type === "editorWithBlockId") return serializeMd(editor, { withBlockId: type === "editorWithBlockId" });
+	if (type === "block" || type === "blockWithBlockId") return serializeMd(editor, {
+		value: editor.api.blocks({ mode: "lowest" }).map(([node]) => node),
+		withBlockId: type === "blockWithBlockId"
+	});
+	if (type === "blockSelection" || type === "blockSelectionWithBlockId") {
+		const fragment = editor.api.fragment();
+		if (fragment.length === 1) return serializeMd(editor, {
+			value: [{
+				children: fragment[0].children,
+				type: KEYS.p
+			}],
+			withBlockId: type === "blockSelectionWithBlockId"
+		});
+		return serializeMd(editor, {
+			value: fragment,
+			withBlockId: type === "blockSelectionWithBlockId"
+		});
+	}
+	if (type === "tableCellWithId") {
+		const cellEntries = getTableGridAbove(editor, { format: "cell" });
+		if (cellEntries.length === 0) return "";
+		const selectedCellIds = /* @__PURE__ */ new Set();
+		for (const [cell] of cellEntries) {
+			const cellId = cell.id;
+			if (cellId) selectedCellIds.add(cellId);
+		}
+		const tableEntry = editor.api.block({
+			at: editor.selection,
+			match: { type: KEYS.table }
+		});
+		if (!tableEntry) return "";
+		const table = tableEntry[0];
+		const { selectedCells, tableMarkdown } = serializeTableWithCellRefs(editor, table, selectedCellIds);
+		return `${tableMarkdown}\n${serializeCellBlocks(editor, selectedCells)}`;
+	}
+	return "";
+};
+
+//#endregion
+//#region src/lib/utils/replacePlaceholders.ts
+const replacePlaceholders = (editor, text, { prompt } = {}) => {
+	let result = text.split("{prompt}").join(prompt || "");
+	Object.entries({
+		"{blockSelectionWithBlockId}": "blockSelectionWithBlockId",
+		"{blockSelection}": "blockSelection",
+		"{blockWithBlockId}": "blockWithBlockId",
+		"{block}": "block",
+		"{editorWithBlockId}": "editorWithBlockId",
+		"{editor}": "editor",
+		"{tableCellWithId}": "tableCellWithId"
+	}).forEach(([placeholder, type]) => {
+		if (result.includes(placeholder)) result = result.split(placeholder).join(getMarkdown(editor, { type }));
+	});
+	return result;
+};
+
+//#endregion
+export { AI_PREVIEW_KEY, BaseAIPlugin, acceptAIPreview, beginAIPreview, cancelAIPreview, discardAIPreview, getEditorPrompt, getMarkdown, hasAIPreview, insertAINodes, removeAIMarks, removeAINodes, replacePlaceholders, undoAI, withAIBatch };

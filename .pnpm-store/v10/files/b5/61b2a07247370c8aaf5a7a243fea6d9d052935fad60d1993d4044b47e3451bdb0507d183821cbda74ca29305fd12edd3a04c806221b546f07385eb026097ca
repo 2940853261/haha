@@ -1,0 +1,45 @@
+Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+let _sentry_core = require("@sentry/core");
+const require_module = require("../chunks/module.js");
+// src/nitro/vite.ts
+/**
+* The Vite plugins that set up Sentry in a Nitro app (`nitro/vite`).
+*
+* Like without Sentry, Vite's `build.sourcemap` decides the source maps of the client and Nitro's `sourcemap` those
+* of the server. So the Sentry Vite plugin handles the client, and the Sentry Nitro module the server: the same way
+* as with the Nitro CLI.
+*/
+function sentryNitroVitePlugins(options, createBuildPluginManager) {
+	const nitroPlugin = {
+		name: "sentry-nitro",
+		nitro: require_module.createSentryNitroModule(options, {
+			installedBy: "vite",
+			createBuildPluginManager
+		})
+	};
+	if ((0, _sentry_core.resolveSourceMapsFeatures)(options.sourcemaps).legacyDisable === true) return [nitroPlugin];
+	return [nitroPlugin, sentryNitroSkipEnvironmentsVitePlugin()];
+}
+const NITRO_ENVIRONMENT = "nitro";
+/** `nitro/vite` writes each service to `<buildDir>/vite/services/<name>` and bundles that output into its own. */
+const NITRO_SERVICE_OUT_DIR = /[\\/]vite[\\/]services[\\/][^\\/]+[\\/]?$/;
+/** The `nitro` environment, whose output is the server, and the services that Nitro bundles into it. */
+function isNitroEnvironment(environment) {
+	return NITRO_ENVIRONMENT in environment.config.environments && (environment.name === NITRO_ENVIRONMENT || NITRO_SERVICE_OUT_DIR.test(environment.config.build.outDir));
+}
+/**
+* Keeps debug ID injection and the source map upload of the Sentry Vite plugin out of Nitro's environments, because
+* the Sentry Nitro module does both for the server output.
+*/
+function sentryNitroSkipEnvironmentsVitePlugin() {
+	return {
+		name: "sentry-nitro-skip-environments",
+		apply: "build",
+		configResolved(config) {
+			for (const plugin of config.plugins) if (plugin.name === "sentry-vite-plugin") plugin.api?.skipEnvironment?.(isNitroEnvironment);
+		}
+	};
+}
+exports.sentryNitroVitePlugins = sentryNitroVitePlugins;
+
+//# sourceMappingURL=vite.js.map

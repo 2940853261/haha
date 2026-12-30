@@ -1,0 +1,1 @@
+{"version":3,"file":"nitro.js","names":["createSentryNitroModule","createSentryBuildPluginManager"],"sources":["../../src/nitro.ts"],"mappings":";;;;;;;;;;;;;;;;;;;;AAsBA,SAAgB,YAAY,UAA8B,CAAC,GAAsB;CAC/E,QAAOA,GAAAA,2BAAAA,wBAAAA,CAAwB,SAAS,EAAE,0BAA0BC,6BAAAA,+BAA+B,CAAC;AACtG"}

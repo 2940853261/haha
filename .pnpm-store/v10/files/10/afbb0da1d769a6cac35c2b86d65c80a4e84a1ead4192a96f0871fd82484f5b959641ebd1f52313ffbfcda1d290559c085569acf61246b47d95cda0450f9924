@@ -1,0 +1,42 @@
+import { app } from 'electron';
+import { join } from 'path';
+import { RENDERER_ID_HEADER } from '../common/ipc.js';
+
+const EXIT_REASONS = [
+    'clean-exit',
+    'abnormal-exit',
+    'killed',
+    'crashed',
+    'oom',
+    'launch-failed',
+    'integrity-failure',
+];
+const CRASH_REASONS = ['crashed', 'oom'];
+/** Gets the Sentry Cache path */
+function getSentryCachePath() {
+    return join(app.getPath('userData'), 'sentry');
+}
+/**
+ * Registers a custom protocol to receive events from the renderer
+ *
+ * The response body is whatever the callback resolves with, or empty
+ */
+function registerProtocol(protocol, scheme, callback) {
+    protocol.handle(scheme, async (request) => {
+        const body = await callback({
+            windowId: request.headers.get(RENDERER_ID_HEADER) || undefined,
+            url: request.url,
+            body: Buffer.from(await request.arrayBuffer()),
+        });
+        return new Response(body || '');
+    });
+}
+/**
+ * Adds a preload script to the session.
+ */
+function setPreload(sesh, path) {
+    sesh.registerPreloadScript({ type: 'frame', filePath: path });
+}
+
+export { CRASH_REASONS, EXIT_REASONS, getSentryCachePath, registerProtocol, setPreload };
+//# sourceMappingURL=electron-normalize.js.map

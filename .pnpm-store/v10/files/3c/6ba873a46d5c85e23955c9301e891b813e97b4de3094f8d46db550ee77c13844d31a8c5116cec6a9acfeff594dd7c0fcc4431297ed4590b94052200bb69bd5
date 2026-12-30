@@ -1,0 +1,53 @@
+const path = require('path');
+
+const RENDERER_EVENT_KEY = '__sentry_electron_renderer_event__';
+/** Marks the event as sent from a renderer process */
+function markRendererEvent(event) {
+    event.sdkProcessingMetadata = { ...event.sdkProcessingMetadata, [RENDERER_EVENT_KEY]: true };
+}
+/** Was the event sent from a renderer process */
+function isRendererEvent(event) {
+    return event.sdkProcessingMetadata?.[RENDERER_EVENT_KEY] === true;
+}
+function isPathInDirectory(path$1, directory) {
+    if (!path$1 || !path.isAbsolute(path$1)) {
+        return false;
+    }
+    const rel = path.relative(path.resolve(directory), path.resolve(path$1));
+    return !!rel && !rel.startsWith('..') && !path.isAbsolute(rel);
+}
+/**
+ * Renderer stack frames can only get main process context lines from files
+ * in the app directory, such as preload scripts.
+ */
+function limitContextLinesForRendererEvents(integration, getAppPath) {
+    const processEvent = integration.processEvent?.bind(integration);
+    if (integration.name !== 'ContextLines' || !processEvent) {
+        return integration;
+    }
+    return {
+        ...integration,
+        processEvent: async (event, hint, client) => {
+            if (!isRendererEvent(event)) {
+                return processEvent(event, hint, client);
+            }
+            const appPath = getAppPath();
+            // ContextLines adds context to the frame objects so the frames in the
+            // original event get it too
+            const values = (event.exception?.values || []).map((exception) => ({
+                ...exception,
+                stacktrace: exception.stacktrace && {
+                    ...exception.stacktrace,
+                    frames: exception.stacktrace.frames?.filter((frame) => isPathInDirectory(frame.filename, appPath)),
+                },
+            }));
+            await processEvent({ ...event, exception: { values } }, hint, client);
+            return event;
+        },
+    };
+}
+
+exports.isRendererEvent = isRendererEvent;
+exports.limitContextLinesForRendererEvents = limitContextLinesForRendererEvents;
+exports.markRendererEvent = markRendererEvent;
+//# sourceMappingURL=renderer-event.js.map

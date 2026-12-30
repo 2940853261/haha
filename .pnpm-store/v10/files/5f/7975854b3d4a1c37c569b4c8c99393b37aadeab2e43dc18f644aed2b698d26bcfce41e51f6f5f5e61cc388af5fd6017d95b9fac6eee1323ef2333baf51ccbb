@@ -1,0 +1,16 @@
+import type { Client } from '@sentry/core';
+interface Renderer {
+    id: number;
+    url?: string;
+    title?: string;
+}
+/**
+ * Enable tracking of renderer properties via events
+ *
+ * This allows us to get the last known state of a renderer even if it's been destroyed
+ **/
+export declare function trackRendererProperties(): void;
+/** Gets the properties for a renderer with `dataCollection` applied */
+export declare function getRendererProperties(id: number, client: Client): Renderer | undefined;
+export {};
+//# sourceMappingURL=renderers.d.ts.map

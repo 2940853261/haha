@@ -1,0 +1,16 @@
+import { stripUrlQueryAndFragment, filterCollectedUrl } from '@sentry/core';
+
+/**
+ * Applies `dataCollection.urlQueryParams` to a URL the SDK collected.
+ * A fragment has no keys to filter, so it is only removed when
+ * query param collection is off.
+ */
+function filterUrl(url, client) {
+    if (client.getDataCollectionOptions().urlQueryParams === false) {
+        return stripUrlQueryAndFragment(url);
+    }
+    return filterCollectedUrl(url, client);
+}
+
+export { filterUrl };
+//# sourceMappingURL=data-collection.js.map

@@ -1,0 +1,56 @@
+Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
+const require_runtime = require("../_virtual/_rolldown/runtime.js");
+let _sentry_core = require("@sentry/core");
+const require_index = require("../rollup/index.js");
+let node_module = require("node:module");
+let node_path = require("node:path");
+node_path = require_runtime.__toESM(node_path);
+// src/vite/index.ts
+function getViteMajorVersion() {
+	const requireFrom = [node_path.join(process.cwd(), "package.json"), require("url").pathToFileURL(__filename).href];
+	for (const from of requireFrom) try {
+		return (0, node_module.createRequire)(from)("vite/package.json").version?.split(".")[0];
+	} catch {}
+}
+const sentryVitePlugin = (options = {}) => {
+	const { client, server } = (0, _sentry_core.resolveExcludeTracing)(options.bundleSizeOptimizations?.excludeTracing);
+	const excludeFromAll = client && server;
+	const { main, transform, post, moduleVersions } = require_index._createRollupPluginInternals({
+		...options,
+		bundleSizeOptimizations: {
+			...options.bundleSizeOptimizations,
+			excludeTracing: excludeFromAll
+		}
+	}, "vite", getViteMajorVersion(), {
+		client: client && !excludeFromAll ? { __SENTRY_TRACING__: false } : {},
+		server: server && !excludeFromAll ? { __SENTRY_TRACING__: false } : {}
+	});
+	const skippedEnvironments = [];
+	const api = { skipEnvironment(predicate) {
+		skippedEnvironments.push(predicate);
+	} };
+	const applyToEnvironment = (environment) => !skippedEnvironments.some((predicate) => predicate(environment));
+	const plugins = [{
+		enforce: "pre",
+		...main,
+		api,
+		applyToEnvironment
+	}];
+	if (transform) plugins.push({
+		enforce: "pre",
+		...transform
+	});
+	if (moduleVersions) plugins.push({
+		enforce: "pre",
+		...moduleVersions
+	});
+	if (post) plugins.push({
+		enforce: "post",
+		...post,
+		applyToEnvironment
+	});
+	return plugins;
+};
+exports.sentryVitePlugin = sentryVitePlugin;
+
+//# sourceMappingURL=index.js.map

@@ -1,0 +1,16 @@
+export interface ScopeSaver {
+    /** Saves the current scope on the next event loop turn */
+    save: () => void;
+    /** Drops the cached defaults and saves the current scope */
+    refresh: () => void;
+}
+/**
+ * Creates a saver that writes the current scope together with event
+ * defaults that are at most `ttlMs` old.
+ *
+ * Calls in one event loop turn are merged into one save on the next
+ * turn, and the scope is read once when that save runs. The defaults
+ * are rebuilt only when a save finds them expired, or after `refresh`.
+ */
+export declare function createScopeSaver<TScope, TDefaults>(getScope: () => TScope, getDefaults: () => Promise<TDefaults>, save: (scope: TScope, defaults: TDefaults) => void | Promise<void>, ttlMs: number): ScopeSaver;
+//# sourceMappingURL=scope-updates.d.ts.map

@@ -1,0 +1,118 @@
+const core = require('@sentry/core');
+const node = require('@sentry/node');
+const electron = require('electron');
+const envelope = require('../common/envelope.js');
+const ipc = require('../common/ipc.js');
+const filterListeners = require('./filter-listeners.js');
+const ipc$1 = require('./ipc.js');
+const merge = require('./merge.js');
+const normalize = require('./normalize.js');
+const version = require('./version.js');
+
+function _interopNamespaceDefault(e) {
+    const n = Object.create(null);
+    if (e) {
+        for (const k in e) {
+            n[k] = e[k];
+        }
+    }
+    n.default = e;
+    return n;
+}
+
+const electron__namespace = /*#__PURE__*/_interopNamespaceDefault(electron);
+
+function log(message) {
+    core.debug.log(`[Utility Process] ${message}`);
+}
+/**
+ * We wrap `electron.utilityProcess.fork` so we can pass a messageport to any SDK running in the utility process
+ */
+function configureUtilityProcessIPC() {
+    if (!electron__namespace.utilityProcess?.fork) {
+        return;
+    }
+    // eslint-disable-next-line typescript/unbound-method
+    electron__namespace.utilityProcess.fork = new Proxy(electron__namespace.utilityProcess.fork, {
+        apply: (target, thisArg, args) => {
+            // Call the underlying function to get the child process
+            const child = target.apply(thisArg, args);
+            function getProcessName() {
+                const [, , options] = args;
+                return options?.serviceName || `pid:${child.pid}`;
+            }
+            // We don't send any messages unless we've heard from the child SDK. At that point we know it's ready to receive
+            // and will also filter out any messages we send so users don't see them
+            child.on('message', (msg) => {
+                if (ipc.isMagicMessage(msg)) {
+                    log(`SDK started in utility process '${getProcessName()}'`);
+                    const { port1, port2 } = new electron__namespace.MessageChannelMain();
+                    port2.on('message', (msg) => {
+                        if (msg.data instanceof Uint8Array || typeof msg.data === 'string') {
+                            handleEnvelopeFromUtility(msg.data);
+                        }
+                    });
+                    port2.start();
+                    // Send one side of the message port to the child SDK
+                    child.postMessage(ipc.getMagicMessage(), [port1]);
+                }
+            });
+            // Users must not see the messages the child SDK sends us
+            filterListeners.hideMatchingMessages(child, 'message', ipc.isMagicMessage);
+            return child;
+        },
+    });
+}
+function handleEnvelopeFromUtility(env) {
+    const envelope$1 = core.parseEnvelope(env);
+    const eventAndAttachments = envelope.eventFromEnvelope(envelope$1);
+    if (eventAndAttachments) {
+        const [event, attachments] = eventAndAttachments;
+        captureEventFromUtility(event, attachments);
+    }
+    else {
+        const client = node.getClient();
+        if (client) {
+            void client.sendEnvelope(prepareEnvelopeFromUtility(client, envelope$1));
+        }
+    }
+}
+/**
+ * Spans, logs and metrics from utility processes are forwarded without passing through the main
+ * process client, so we apply the main process release, environment, SDK and context attributes.
+ */
+function prepareEnvelopeFromUtility(client, envelope) {
+    const options = client.getOptions();
+    ipc$1.normalizeDynamicSamplingContext(client, options, envelope);
+    if (envelope[0].sdk) {
+        envelope[0].sdk = { name: 'sentry.javascript.electron', version: version.SDK_VERSION };
+    }
+    core.forEachEnvelopeItem(envelope, (item, type) => {
+        if (type === 'span') {
+            for (const span of item[1].items) {
+                // Like main process spans, only segment spans get the OS and device attributes
+                span.attributes = ipc$1.applyProcessAttributes(client, options, 'utility', span.attributes, !!span.is_segment) || {};
+            }
+        }
+        else if (type === 'log' || type === 'trace_metric') {
+            for (const entry of item[1].items) {
+                entry.attributes = ipc$1.applyProcessAttributes(client, options, 'utility', entry.attributes);
+            }
+        }
+    });
+    const [normalizedEnvelope] = normalize.normalizeSpanStreamingEnvelope(options, envelope, electron__namespace.app.getAppPath());
+    return normalizedEnvelope;
+}
+function captureEventFromUtility(event, attachments) {
+    // Remove the environment as it defaults to 'production' and overwrites the main process environment
+    delete event.environment;
+    delete event.release;
+    // Remove the SDK info as we want the Electron SDK to be the one reporting the event
+    delete event.sdk?.name;
+    delete event.sdk?.version;
+    delete event.sdk?.packages;
+    node.captureEvent(merge.mergeEvents(event, { tags: { 'event.process': 'utility' } }), { attachments });
+}
+
+exports.configureUtilityProcessIPC = configureUtilityProcessIPC;
+//# sourceMappingURL=utility-processes.js.map

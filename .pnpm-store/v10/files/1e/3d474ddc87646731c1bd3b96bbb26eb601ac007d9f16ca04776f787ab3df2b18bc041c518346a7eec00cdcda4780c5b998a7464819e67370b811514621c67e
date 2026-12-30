@@ -1,0 +1,17 @@
+interface Options {
+    /**
+     * Maximum number of minidumps to send per session
+     * Once this number has been reached, no more minidumps will be sent
+     *
+     * default: 10
+     */
+    maxMinidumpsPerSession?: number;
+}
+/**
+ * Sends minidumps via the Sentry uploader
+ */
+export declare const sentryMinidumpIntegration: (options?: Options | undefined) => import("@sentry/core").Integration & {
+    name: string;
+};
+export {};
+//# sourceMappingURL=index.d.ts.map

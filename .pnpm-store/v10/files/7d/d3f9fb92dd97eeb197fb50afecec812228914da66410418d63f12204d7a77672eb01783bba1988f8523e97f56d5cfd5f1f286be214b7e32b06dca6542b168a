@@ -1,0 +1,137 @@
+import * as platejs0 from "platejs";
+import { Descendant, History, OmitFirst, Path, PluginConfig, SlateEditor, TLocation, Value } from "platejs";
+
+//#region src/lib/transforms/aiStreamSnapshot.d.ts
+type BeginAIPreviewOptions = {
+  originalBlocks?: Value;
+};
+declare const AI_PREVIEW_KEY = "aiPreview";
+declare const beginAIPreview: (editor: SlateEditor, {
+  originalBlocks
+}?: BeginAIPreviewOptions) => boolean;
+declare const hasAIPreview: (editor: SlateEditor) => boolean;
+declare const cancelAIPreview: (editor: SlateEditor) => boolean;
+declare const discardAIPreview: (editor: SlateEditor) => boolean;
+declare const acceptAIPreview: (editor: SlateEditor, _value?: Value) => boolean;
+//#endregion
+//#region src/lib/transforms/insertAINodes.d.ts
+declare const insertAINodes: (editor: SlateEditor, nodes: Descendant[], {
+  target
+}?: {
+  target?: Path;
+}) => void;
+//#endregion
+//#region src/lib/transforms/removeAIMarks.d.ts
+declare const removeAIMarks: (editor: SlateEditor, {
+  at
+}?: {
+  at?: TLocation;
+}) => void;
+//#endregion
+//#region src/lib/transforms/removeAINodes.d.ts
+declare const removeAINodes: (editor: SlateEditor, {
+  at
+}?: {
+  at?: Path;
+}) => void;
+//#endregion
+//#region src/lib/transforms/undoAI.d.ts
+declare const undoAI: (editor: SlateEditor) => void;
+//#endregion
+//#region src/lib/transforms/withAIBatch.d.ts
+type AIBatch = History['undos'][number] & {
+  ai?: boolean;
+};
+declare const withAIBatch: (editor: SlateEditor, fn: () => void, {
+  split
+}?: {
+  split?: boolean;
+}) => void;
+//#endregion
+//#region src/lib/BaseAIPlugin.d.ts
+type BaseAIPluginConfig = PluginConfig<'ai', {}, {}, {
+  ai: {
+    /** Commit the active preview as one fresh undoable batch. */
+    acceptPreview: OmitFirst<typeof acceptAIPreview>;
+    /** Capture the rollback slice and selection for AI preview. */
+    beginPreview: OmitFirst<typeof beginAIPreview>;
+    /** Restore the rollback point and clear active preview state. */
+    cancelPreview: OmitFirst<typeof cancelAIPreview>;
+    /** Clear active preview bookkeeping without restoring content. */
+    discardPreview: OmitFirst<typeof discardAIPreview>;
+    /** Report whether an AI preview rollback point is active. */
+    hasPreview: OmitFirst<typeof hasAIPreview>;
+    insertNodes: OmitFirst<typeof insertAINodes>;
+    removeMarks: OmitFirst<typeof removeAIMarks>;
+    removeNodes: OmitFirst<typeof removeAINodes>;
+    undo: OmitFirst<typeof undoAI>;
+  };
+}>;
+declare const BaseAIPlugin: platejs0.SlatePlugin<PluginConfig<"ai", {}, {}, {
+  ai: {
+    acceptPreview: ((_value?: platejs0.Value | undefined) => boolean) & ((_value?: platejs0.Value | undefined) => boolean);
+    beginPreview: ((args_0?: {
+      originalBlocks?: platejs0.Value;
+    } | undefined) => boolean) & ((args_0?: {
+      originalBlocks?: platejs0.Value;
+    } | undefined) => boolean);
+    cancelPreview: (() => boolean) & (() => boolean);
+    discardPreview: (() => boolean) & (() => boolean);
+    hasPreview: (() => boolean) & (() => boolean);
+    insertNodes: ((nodes: platejs0.Descendant[], args_1?: {
+      target?: platejs0.Path;
+    } | undefined) => void) & ((nodes: platejs0.Descendant[], args_1?: {
+      target?: platejs0.Path;
+    } | undefined) => void);
+    removeMarks: ((args_0?: {
+      at?: platejs0.TLocation;
+    } | undefined) => void) & ((args_0?: {
+      at?: platejs0.TLocation;
+    } | undefined) => void);
+    removeNodes: ((args_0?: {
+      at?: platejs0.Path;
+    } | undefined) => void) & ((args_0?: {
+      at?: platejs0.Path;
+    } | undefined) => void);
+    undo: (() => void) & (() => void);
+  };
+}, {}>>;
+//#endregion
+//#region src/lib/types.d.ts
+type AIToolName = 'comment' | 'edit' | 'generate' | null;
+type AIMode = 'chat' | 'insert';
+//#endregion
+//#region src/lib/utils/getEditorPrompt.d.ts
+type EditorPrompt = ((params: EditorPromptParams) => string) | PromptConfig | string;
+type EditorPromptParams = {
+  editor: SlateEditor;
+  isBlockSelecting: boolean;
+  isSelecting: boolean;
+};
+type PromptConfig = {
+  default: string;
+  blockSelecting?: string;
+  selecting?: string;
+};
+declare const getEditorPrompt: (editor: SlateEditor, {
+  prompt
+}: {
+  prompt?: EditorPrompt;
+}) => string;
+//#endregion
+//#region src/lib/utils/replacePlaceholders.d.ts
+type MarkdownType = 'block' | 'blockSelection' | 'blockSelectionWithBlockId' | 'blockWithBlockId' | 'editor' | 'editorWithBlockId' | 'tableCellWithId';
+declare const replacePlaceholders: (editor: SlateEditor, text: string, {
+  prompt
+}?: {
+  prompt?: string;
+}) => string;
+//#endregion
+//#region src/lib/utils/getMarkdown.d.ts
+declare const getMarkdown: (editor: SlateEditor, {
+  type
+}: {
+  type: MarkdownType;
+}) => string;
+//#endregion
+export { hasAIPreview as C, discardAIPreview as S, insertAINodes as _, EditorPromptParams as a, beginAIPreview as b, AIMode as c, BaseAIPluginConfig as d, AIBatch as f, removeAIMarks as g, removeAINodes as h, EditorPrompt as i, AIToolName as l, undoAI as m, MarkdownType as n, PromptConfig as o, withAIBatch as p, replacePlaceholders as r, getEditorPrompt as s, getMarkdown as t, BaseAIPlugin as u, AI_PREVIEW_KEY as v, cancelAIPreview as x, acceptAIPreview as y };

@@ -1,0 +1,45 @@
+/**
+ * Calls `callback` once when more than `pollInterval + anrThreshold` ms
+ * pass without a `poll()`. It arms again once polling resumes.
+ */
+function createWatchdog(createTimer, pollInterval, anrThreshold, callback) {
+    const timer = createTimer();
+    let triggered = false;
+    let enabled = true;
+    let pollsUntilResume = 0;
+    const interval = setInterval(() => {
+        const diffMs = timer.getTimeMs();
+        if (!triggered && diffMs > pollInterval + anrThreshold) {
+            triggered = true;
+            if (enabled && pollsUntilResume === 0) {
+                callback();
+            }
+        }
+        if (diffMs < pollInterval + anrThreshold) {
+            triggered = false;
+        }
+    }, 20);
+    return {
+        poll: () => {
+            if (pollsUntilResume > 0) {
+                pollsUntilResume -= 1;
+            }
+            timer.reset();
+        },
+        enabled: (state) => {
+            enabled = state;
+        },
+        suspend: () => {
+            pollsUntilResume = 2;
+        },
+        resume: () => {
+            pollsUntilResume = 0;
+        },
+        stop: () => {
+            clearInterval(interval);
+        },
+    };
+}
+
+export { createWatchdog };
+//# sourceMappingURL=watchdog.js.map

@@ -1,0 +1,9 @@
+import type { SerializedStreamedSpan, Span, SpanStatus } from '@sentry/core';
+/** Converts a serialized span status into a `SpanStatus` */
+export declare function parseStatus(status: string): SpanStatus;
+/**
+ * Merges spans streamed from the renderer (when `traceLifecycle: 'stream'` is used) into the
+ * startup span, mirroring `applyRendererSpansAndMeasurements` for the streamed span format.
+ */
+export declare function applyStreamedRendererSpans(parentSpan: Span, spans: SerializedStreamedSpan[], endTimestamp: number): number;
+//# sourceMappingURL=streamed-renderer-spans.d.ts.map

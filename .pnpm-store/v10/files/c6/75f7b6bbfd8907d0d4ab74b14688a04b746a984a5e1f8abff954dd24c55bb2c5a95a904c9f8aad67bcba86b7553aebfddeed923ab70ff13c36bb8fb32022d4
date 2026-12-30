@@ -1,0 +1,1 @@
+{"version":3,"file":"webpack.js","names":["sentryWebpackBundlerPlugin"],"sources":["../../../src/bundler-plugin/webpack.ts"],"mappings":";;;;;;;;;;;;;;;;;AAqCA,SAAgB,oBAAoB,SAElC;CACA,MAAM,gBAAgBA,sBAA2B,OAAO;CACxD,MAAM,oBAAoB,+BAA+B,OAAO;CAEhE,OAAO,EACL,MAAM,UAAiC;EACrC,cAAc,MAAM,QAAQ;EAC5B,kBAAkB,MAAM,QAAQ;CAClC,EACF;AACF"}

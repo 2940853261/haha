@@ -1,0 +1,54 @@
+import "../_virtual/_rolldown/runtime.js";
+import { resolveExcludeTracing } from "@sentry/core";
+import { _createRollupPluginInternals } from "../rollup/index.js";
+import { createRequire } from "node:module";
+import * as path from "node:path";
+// src/vite/index.ts
+function getViteMajorVersion() {
+	const requireFrom = [path.join(process.cwd(), "package.json"), import.meta.url];
+	for (const from of requireFrom) try {
+		return createRequire(from)("vite/package.json").version?.split(".")[0];
+	} catch {}
+}
+const sentryVitePlugin = (options = {}) => {
+	const { client, server } = resolveExcludeTracing(options.bundleSizeOptimizations?.excludeTracing);
+	const excludeFromAll = client && server;
+	const { main, transform, post, moduleVersions } = _createRollupPluginInternals({
+		...options,
+		bundleSizeOptimizations: {
+			...options.bundleSizeOptimizations,
+			excludeTracing: excludeFromAll
+		}
+	}, "vite", getViteMajorVersion(), {
+		client: client && !excludeFromAll ? { __SENTRY_TRACING__: false } : {},
+		server: server && !excludeFromAll ? { __SENTRY_TRACING__: false } : {}
+	});
+	const skippedEnvironments = [];
+	const api = { skipEnvironment(predicate) {
+		skippedEnvironments.push(predicate);
+	} };
+	const applyToEnvironment = (environment) => !skippedEnvironments.some((predicate) => predicate(environment));
+	const plugins = [{
+		enforce: "pre",
+		...main,
+		api,
+		applyToEnvironment
+	}];
+	if (transform) plugins.push({
+		enforce: "pre",
+		...transform
+	});
+	if (moduleVersions) plugins.push({
+		enforce: "pre",
+		...moduleVersions
+	});
+	if (post) plugins.push({
+		enforce: "post",
+		...post,
+		applyToEnvironment
+	});
+	return plugins;
+};
+export { sentryVitePlugin };
+
+//# sourceMappingURL=index.js.map

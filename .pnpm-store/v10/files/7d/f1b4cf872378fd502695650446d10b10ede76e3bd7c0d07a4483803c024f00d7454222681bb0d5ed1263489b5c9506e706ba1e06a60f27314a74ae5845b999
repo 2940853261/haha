@@ -1,0 +1,8 @@
+/**
+ * Adds tracing for queries run with Knex (`knex` >=0.10.0 <4). Requires the Sentry runtime hook (`--import`) or a
+ * Sentry bundler plugin.
+ */
+export declare const knexIntegration: () => import("@sentry/core").Integration & {
+    name: "Knex";
+};
+//# sourceMappingURL=knex.d.ts.map

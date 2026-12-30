@@ -1,0 +1,31 @@
+import { createStackParser, debug } from '@sentry/core';
+import { nodeStackLineParser } from '@sentry/core/server';
+import { createGetModuleFromFilename } from '@sentry/node';
+import { app } from 'electron';
+import { electronRendererStackParser } from '../renderer/stack-parse.js';
+
+// node.js stack parser but filename normalized before parsing the module
+const defaultStackParser = createStackParser(nodeStackLineParser(createGetModuleFromFilename(app.getAppPath())));
+/**
+ * Captures stack frames from a renderer process
+ *
+ * @param webContents The WebContents to capture stack frames from
+ * @returns A promise that resolves to an array of Sentry StackFrames
+ */
+async function captureRendererStackFrames(webContents) {
+    if (webContents.isDestroyed()) {
+        return undefined;
+    }
+    const stack = await webContents.mainFrame.collectJavaScriptCallStack();
+    if (!stack) {
+        return undefined;
+    }
+    if (stack.includes('Website owner has not opted in')) {
+        debug.warn("Could not collect renderer stack frames.\nA 'Document-Policy' header of 'include-js-call-stacks-in-crash-reports' must be set");
+        return undefined;
+    }
+    return electronRendererStackParser(stack);
+}
+
+export { captureRendererStackFrames, defaultStackParser };
+//# sourceMappingURL=stack-parse.js.map

@@ -1,0 +1,34 @@
+import { EventEmitter } from 'node:events';
+import type { Client, DynamicSamplingContext, Envelope, Event, SerializedStreamedSpan } from '@sentry/core';
+import { type SerializedLog } from '@sentry/core';
+import type { WebContents } from 'electron';
+import type { ElectronMainOptionsInternal } from './sdk.js';
+interface IpcMainEvents {
+    'pageload-transaction': [event: Event, contents: WebContents | undefined];
+    'pageload-spans': [spans: SerializedStreamedSpan[], contents: WebContents | undefined];
+}
+export declare const ipcMainHooks: EventEmitter<IpcMainEvents>;
+/** Gets the process name used to tag data from a renderer */
+export declare function getRendererProcessName(options: ElectronMainOptionsInternal | undefined, contents: WebContents | undefined): string;
+export declare function normalizeDynamicSamplingContext(client: Client, options: ElectronMainOptionsInternal, envelope: Envelope): DynamicSamplingContext | undefined;
+/**
+ * Starts buffering streamed span envelopes from renderers
+ */
+export declare function startSpanEnvelopeBuffering(): void;
+/**
+ * Stops buffering and empties the streamed span envelope buffer.
+ *
+ * Spans matching `extractTraceId` are removed from their envelopes and returned so they can be
+ * merged into the startup trace. Envelopes that still contain spans after extraction are forwarded
+ * to the transport.
+ */
+export declare function flushSpanEnvelopeBuffer(extractTraceId?: string): SerializedStreamedSpan[];
+/**
+ * Applies the main process release, environment, SDK and context attributes to a span, log or
+ * metric from another process
+ */
+export declare function applyProcessAttributes(client: Client, options: ElectronMainOptionsInternal, process: string, maybeAttributes?: SerializedLog['attributes'], includeOsDevice?: boolean): SerializedLog['attributes'];
+/** Sets up communication channels with the renderer */
+export declare function configureIPC(client: Client, options: ElectronMainOptionsInternal): void;
+export {};
+//# sourceMappingURL=ipc.d.ts.map

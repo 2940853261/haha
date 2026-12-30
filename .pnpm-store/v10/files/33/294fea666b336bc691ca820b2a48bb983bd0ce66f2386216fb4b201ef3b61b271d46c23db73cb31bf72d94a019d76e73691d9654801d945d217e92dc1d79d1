@@ -1,0 +1,11 @@
+import type { StackFrame, StackParser } from '@sentry/core';
+import type { WebContents } from 'electron';
+export declare const defaultStackParser: StackParser;
+/**
+ * Captures stack frames from a renderer process
+ *
+ * @param webContents The WebContents to capture stack frames from
+ * @returns A promise that resolves to an array of Sentry StackFrames
+ */
+export declare function captureRendererStackFrames(webContents: WebContents): Promise<StackFrame[] | undefined>;
+//# sourceMappingURL=stack-parse.d.ts.map

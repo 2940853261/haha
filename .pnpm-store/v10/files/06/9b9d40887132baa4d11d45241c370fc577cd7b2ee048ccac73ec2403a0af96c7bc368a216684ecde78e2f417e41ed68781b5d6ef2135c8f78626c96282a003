@@ -1,0 +1,44 @@
+/**
+ * Hides messages that `shouldHide` matches from every listener added to
+ * `emitter` for `eventName`.
+ *
+ * Each wrapper carries a `listener` property that points at the caller's
+ * function. Node's `removeListener` and `listeners()` look through that
+ * property, so `off` and `listeners()` behave as on a plain emitter.
+ * `once` is handled here rather than left to Node, because Node's `once`
+ * calls `on` and its own wrapper would then be wrapped a second time.
+ */
+function hideMatchingMessages(emitter, eventName, shouldHide) {
+    const originalOn = emitter.on.bind(emitter);
+    const originalPrepend = emitter.prependListener.bind(emitter);
+    function wrap(listener, once) {
+        const wrapper = function (...args) {
+            if (shouldHide(args[0])) {
+                return;
+            }
+            if (once) {
+                emitter.removeListener(eventName, wrapper);
+            }
+            listener.apply(this, args);
+        };
+        wrapper.listener = listener;
+        return wrapper;
+    }
+    function install(method, register, once) {
+        const existing = emitter[method].bind(emitter);
+        emitter[method] = (name, listener) => {
+            if (name !== eventName) {
+                return existing(name, listener);
+            }
+            return register(name, wrap(listener, once));
+        };
+    }
+    install('on', originalOn, false);
+    install('addListener', originalOn, false);
+    install('prependListener', originalPrepend, false);
+    install('once', originalOn, true);
+    install('prependOnceListener', originalPrepend, true);
+}
+
+exports.hideMatchingMessages = hideMatchingMessages;
+//# sourceMappingURL=filter-listeners.js.map

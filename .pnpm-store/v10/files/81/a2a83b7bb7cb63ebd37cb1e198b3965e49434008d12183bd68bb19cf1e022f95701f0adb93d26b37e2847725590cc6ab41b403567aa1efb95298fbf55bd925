@@ -1,0 +1,8 @@
+/**
+ * Adds tracing for Firestore operations (`@firebase/firestore` >=3 <5) and Cloud Functions for Firebase
+ * (`firebase-functions` >=6 <7). Requires the Sentry runtime hook (`--import`) or a Sentry bundler plugin.
+ */
+export declare const firebaseIntegration: () => import("@sentry/core").Integration & {
+    name: "Firebase";
+};
+//# sourceMappingURL=index.d.ts.map

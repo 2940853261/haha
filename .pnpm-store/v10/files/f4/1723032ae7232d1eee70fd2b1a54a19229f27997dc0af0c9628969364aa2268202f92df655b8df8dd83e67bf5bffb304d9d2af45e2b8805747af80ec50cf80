@@ -1,0 +1,19 @@
+import type { Event, SdkInfo } from '@sentry/core';
+import type { NodeClient } from '@sentry/node';
+export declare const SDK_NAME = "sentry.javascript.electron";
+/** Gets SDK info */
+export declare function getSdkInfo(inferIp: boolean): SdkInfo;
+/** Gets the default release name */
+export declare function getDefaultReleaseName(): string;
+/** Gets the default environment */
+export declare function getDefaultEnvironment(): string;
+/**
+ * How long scope saves may reuse the event defaults. Building them runs
+ * every event processor and some are slow, such as `app.getAppMetrics()`.
+ */
+export declare const EVENT_DEFAULTS_TTL_MS = 5000;
+/**
+ * Gets the default event data by calling all event processors.
+ */
+export declare function getEventDefaults(client: NodeClient): Promise<Event>;
+//# sourceMappingURL=context.d.ts.map

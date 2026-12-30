@@ -1,0 +1,1 @@
+{"version":3,"file":"rollup.js","names":["sentryRollupBundlerPlugin","sentryOrchestrionPlugin"],"sources":["../../../src/bundler-plugin/rollup.ts"],"mappings":";;;;;;;;;;;;;;;;;;;AAqCA,SAAgB,mBAAmB,SAAqD;CAEtF,OAAO,CAAC,IAAG,GADYA,+BAAAA,mBAAAA,CAA0B,OACzB,IAAGC,GAAAA,wCAAAA,wBAAAA,CAAwB,OAAO,CAAC;AAC7D"}

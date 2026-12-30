@@ -1,0 +1,7 @@
+/**
+ * Captures and attaches screenshots to events
+ */
+export declare const screenshotsIntegration: () => import("@sentry/core").Integration & {
+    name: string;
+};
+//# sourceMappingURL=screenshots.d.ts.map

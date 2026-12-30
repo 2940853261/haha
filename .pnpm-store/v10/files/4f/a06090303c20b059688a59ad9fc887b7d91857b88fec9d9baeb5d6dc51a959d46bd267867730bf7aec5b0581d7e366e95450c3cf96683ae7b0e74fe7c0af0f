@@ -1,0 +1,8 @@
+import type { Client } from '@sentry/core';
+/**
+ * Applies `dataCollection.urlQueryParams` to a URL the SDK collected.
+ * A fragment has no keys to filter, so it is only removed when
+ * query param collection is off.
+ */
+export declare function filterUrl(url: string, client: Client): string;
+//# sourceMappingURL=data-collection.d.ts.map

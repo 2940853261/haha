@@ -1,0 +1,4 @@
+export declare const normalizePathsIntegration: () => import("@sentry/core").Integration & {
+    name: string;
+};
+//# sourceMappingURL=normalize-paths.d.ts.map

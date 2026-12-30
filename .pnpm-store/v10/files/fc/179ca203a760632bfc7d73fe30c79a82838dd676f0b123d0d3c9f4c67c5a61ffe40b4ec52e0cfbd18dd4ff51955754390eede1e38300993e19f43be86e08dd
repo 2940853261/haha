@@ -1,0 +1,13 @@
+import type { EventEmitter } from 'events';
+/**
+ * Hides messages that `shouldHide` matches from every listener added to
+ * `emitter` for `eventName`.
+ *
+ * Each wrapper carries a `listener` property that points at the caller's
+ * function. Node's `removeListener` and `listeners()` look through that
+ * property, so `off` and `listeners()` behave as on a plain emitter.
+ * `once` is handled here rather than left to Node, because Node's `once`
+ * calls `on` and its own wrapper would then be wrapped a second time.
+ */
+export declare function hideMatchingMessages(emitter: EventEmitter, eventName: string, shouldHide: (message: unknown) => boolean): void;
+//# sourceMappingURL=filter-listeners.d.ts.map

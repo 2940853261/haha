@@ -1,0 +1,13 @@
+import type { VitePlugin } from '../orchestrion/bundler/vite';
+import type { SentryNitroOptions } from './module';
+import type { CreateNitroBuildPluginManager } from './sourceMaps';
+export type SentryNitroVitePluginOptions = Pick<SentryNitroOptions, 'serverConfigFile'>;
+/**
+ * The Vite plugins that set up Sentry in a Nitro app (`nitro/vite`).
+ *
+ * Like without Sentry, Vite's `build.sourcemap` decides the source maps of the client and Nitro's `sourcemap` those
+ * of the server. So the Sentry Vite plugin handles the client, and the Sentry Nitro module the server: the same way
+ * as with the Nitro CLI.
+ */
+export declare function sentryNitroVitePlugins(options: SentryNitroOptions, createBuildPluginManager: CreateNitroBuildPluginManager | undefined): VitePlugin[];
+//# sourceMappingURL=vite.d.ts.map

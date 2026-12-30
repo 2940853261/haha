@@ -1,0 +1,11 @@
+import type { Event, Integration } from '@sentry/core';
+/** Marks the event as sent from a renderer process */
+export declare function markRendererEvent(event: Event): void;
+/** Was the event sent from a renderer process */
+export declare function isRendererEvent(event: Event): boolean;
+/**
+ * Renderer stack frames can only get main process context lines from files
+ * in the app directory, such as preload scripts.
+ */
+export declare function limitContextLinesForRendererEvents(integration: Integration, getAppPath: () => string): Integration;
+//# sourceMappingURL=renderer-event.d.ts.map

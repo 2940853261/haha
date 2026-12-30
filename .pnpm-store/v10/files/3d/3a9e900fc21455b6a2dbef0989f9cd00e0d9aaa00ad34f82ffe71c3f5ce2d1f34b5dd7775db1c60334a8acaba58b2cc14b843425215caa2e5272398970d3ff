@@ -1,0 +1,41 @@
+let _sentry_core = require("@sentry/core");
+// src/core/auto-instrument.ts
+/**
+* Applies the `autoInstrument` option of the user to the defaults of the targets.
+*
+* A build plugin that sits on another one merges both sets of defaults before the call, its own
+* last, so that it can change a default of the plugin below it. It passes the option itself on to
+* that plugin, not this result, so that `false` also turns off the targets of the plugin below.
+*/
+function resolveAutoInstrument(option, defaults) {
+	const targets = { ...defaults };
+	if (option === false) for (const target of Object.keys(targets)) targets[target] = false;
+	else if (typeof option === "object") for (const target of Object.keys(targets)) {
+		const enabled = option[target];
+		if (typeof enabled === "boolean") targets[target] = enabled;
+	}
+	return targets;
+}
+const loggedIgnoredOptions = /* @__PURE__ */ new Set();
+/**
+* Warns that the SDK ignores a deprecated option because the user also set `autoInstrument`. It
+* logs each warning once per process.
+*
+* @param deprecatedOption The name of the ignored option, e.g. `webpack.autoInstrumentMiddleware`.
+* @param replacement The name of the option to use instead, e.g. `autoInstrument.middleware`.
+* @param logWarning Called with the warning message. Defaults to `console.warn` with a `[Sentry]`
+* prefix. Pass a logger that adds its own prefix to route the warning through it.
+*/
+function warnOnIgnoredAutoInstrumentOption(deprecatedOption, replacement, logWarning = (message) => (0, _sentry_core.consoleSandbox)(() => {
+	console.warn(`[Sentry] ${message}`);
+})) {
+	const message = `\`${deprecatedOption}\` is ignored because \`autoInstrument\` is set. Use \`${replacement}\` instead.`;
+	if (!loggedIgnoredOptions.has(message)) {
+		loggedIgnoredOptions.add(message);
+		logWarning(message);
+	}
+}
+exports.resolveAutoInstrument = resolveAutoInstrument;
+exports.warnOnIgnoredAutoInstrumentOption = warnOnIgnoredAutoInstrumentOption;
+
+//# sourceMappingURL=auto-instrument.js.map

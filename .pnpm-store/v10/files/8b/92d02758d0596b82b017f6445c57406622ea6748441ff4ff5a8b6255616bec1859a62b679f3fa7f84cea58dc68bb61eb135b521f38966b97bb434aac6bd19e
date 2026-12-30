@@ -1,0 +1,17 @@
+import type { TanstackAIOptions } from '../ai/tanstack-ai';
+/**
+ * Adds tracing for TanStack AI (`@tanstack/ai` >=1 <2): chats with their model calls and tool runs, embeddings, and
+ * generations. The provider integrations (OpenAI, Anthropic, …) don't trace these model calls twice. Requires the
+ * Sentry runtime hook (`--import`) or a Sentry bundler plugin.
+ *
+ * @example
+ * ```javascript
+ * Sentry.init({
+ *   integrations: [Sentry.tanstackAIIntegration({ recordInputs: true, recordOutputs: true })],
+ * });
+ * ```
+ */
+export declare const tanstackAIIntegration: (options?: TanstackAIOptions | undefined) => import("@sentry/core").Integration & {
+    name: "TanStackAI";
+};
+//# sourceMappingURL=tanstack-ai.d.ts.map

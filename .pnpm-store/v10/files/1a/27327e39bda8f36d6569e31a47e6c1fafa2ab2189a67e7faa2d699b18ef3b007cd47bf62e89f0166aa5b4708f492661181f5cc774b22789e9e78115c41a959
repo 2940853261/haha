@@ -1,0 +1,4 @@
+export declare const electronContextIntegration: () => import("@sentry/core").Integration & {
+    name: string;
+};
+//# sourceMappingURL=electron-context.d.ts.map
